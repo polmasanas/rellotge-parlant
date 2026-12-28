@@ -44,6 +44,7 @@ looking at the phone.
 
 ## 3. Constraints
 
+- **(v0.3.3)** minSdk lowered to **23 (Android 6.0)** so it installs on older devices such as a Galaxy Tab S2 (Android 7.0); java.time via core-library desugaring, audio focus and notification channels with Android 6–7 fallbacks.
 - **Unknown phone:** brand, model and Android version are unknown. Target **minSdk 26
   (Android 8.0)** and the latest targetSdk. Must behave on aggressive OEMs (Xiaomi,
   Samsung, Huawei, Oppo, Vivo).

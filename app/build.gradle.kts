@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "cat.rellotgeparlant"
-        minSdk = 26
+        minSdk = 23
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.3.2"
+        versionCode = 8
+        versionName = "0.3.3"
     }
 
     val keystoreFile = System.getenv("KEYSTORE_FILE")
@@ -34,6 +34,8 @@ android {
         }
     }
     compileOptions {
+        // java.time (used for the clock and calendar) only exists from Android 8; desugaring provides it on 6–7.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -51,5 +53,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.work)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     testImplementation(libs.junit)
 }

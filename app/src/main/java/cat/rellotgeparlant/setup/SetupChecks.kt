@@ -30,7 +30,12 @@ fun runChecks(context: Context, voiceStatus: VoiceStatus): List<Check> {
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     checks += Check(
         CheckId.NOTIFICATIONS, notificationsOk,
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg),
+        // The per-app notification screen exists from Android 8; before that, the app's info screen has it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri)
+        },
     )
 
     val power = context.getSystemService(PowerManager::class.java)
