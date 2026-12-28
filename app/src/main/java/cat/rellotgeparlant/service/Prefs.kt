@@ -27,7 +27,8 @@ object Prefs {
     fun speechRate(context: Context): Float = p(context).getFloat(KEY_RATE, AndroidTtsEngine.DEFAULT_RATE)
     fun setSpeechRate(context: Context, rate: Float) = p(context).edit { putFloat(KEY_RATE, rate) }
 
-    fun voiceVolume(context: Context): Float = p(context).getFloat(KEY_VOLUME, 1f)
+    /** Slider value 0.1–1.0, or -1 if never set. */
+    fun voiceVolume(context: Context): Float = p(context).getFloat(KEY_VOLUME, -1f)
     fun setVoiceVolume(context: Context, volume: Float) = p(context).edit { putFloat(KEY_VOLUME, volume) }
 
     fun calendarId(context: Context): Long = p(context).getLong(KEY_CALENDAR, -1L)

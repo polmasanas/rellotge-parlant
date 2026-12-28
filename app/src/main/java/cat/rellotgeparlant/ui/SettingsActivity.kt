@@ -22,6 +22,7 @@ import cat.rellotgeparlant.R
 import cat.rellotgeparlant.calendar.CalendarSource
 import cat.rellotgeparlant.calendar.EventSettings
 import cat.rellotgeparlant.calendar.ReminderScheduler
+import cat.rellotgeparlant.speech.VoiceVolume
 import java.time.LocalTime
 import kotlin.math.roundToInt
 import cat.rellotgeparlant.service.Prefs
@@ -117,15 +118,24 @@ class SettingsActivity : AppCompatActivity() {
     private fun setUpVolumeSlider() {
         val label = findViewById<TextView>(R.id.volume_label)
         val bar = findViewById<SeekBar>(R.id.volume)
+        val audio = getSystemService(android.media.AudioManager::class.java)
+        val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM)
         fun show(percent: Int) { label.text = getString(R.string.volume_label, percent) }
-        val current = (Prefs.voiceVolume(this) * 100).roundToInt()
-        bar.progress = current - MIN_VOLUME_PERCENT
+        val saved = Prefs.voiceVolume(this)
+        // Never set: start from the phone's current alarm volume, which is what the voice uses today.
+        val current = if (saved >= 0f) (saved * 100).roundToInt()
+        else VoiceVolume.percentFor(audio.getStreamVolume(android.media.AudioManager.STREAM_ALARM), max)
+        bar.progress = current - VoiceVolume.MIN_PERCENT
         show(current)
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar, progress: Int, fromUser: Boolean) = show(MIN_VOLUME_PERCENT + progress)
+            override fun onProgressChanged(s: SeekBar, progress: Int, fromUser: Boolean) = show(VoiceVolume.MIN_PERCENT + progress)
             override fun onStartTrackingTouch(s: SeekBar) = Unit
             override fun onStopTrackingTouch(s: SeekBar) {
-                Prefs.setVoiceVolume(this@SettingsActivity, (MIN_VOLUME_PERCENT + s.progress) / 100f)
+                val percent = VoiceVolume.MIN_PERCENT + s.progress
+                Prefs.setVoiceVolume(this@SettingsActivity, percent / 100f)
+                runCatching {
+                    audio.setStreamVolume(android.media.AudioManager.STREAM_ALARM, VoiceVolume.indexFor(percent, max), 0)
+                }
                 SpeakerService.ensureRunning(this@SettingsActivity, SpeakerService.ACTION_VOLUME_CHANGED)
             }
         })
@@ -252,7 +262,6 @@ class SettingsActivity : AppCompatActivity() {
         CheckId.BATTERY_OPTIMISATION -> R.string.check_battery
         CheckId.CATALAN_VOICE -> R.string.check_voice
         CheckId.SERVICE_RUNNING -> R.string.check_service
-        CheckId.ALARM_VOLUME -> R.string.check_alarm_volume
         CheckId.CALENDAR_PERMISSION -> R.string.check_calendar
         CheckId.SWIPE_LOCK -> R.string.check_lock
         CheckId.NOTIFICATION_WAKE -> R.string.check_wake
@@ -261,7 +270,6 @@ class SettingsActivity : AppCompatActivity() {
 
     companion object {
         private const val MIN_RATE = 0.5f
-        private const val MIN_VOLUME_PERCENT = 10
         private val REMINDER_MINUTES = listOf(0, 15, 30, 60, 120)
     }
 }

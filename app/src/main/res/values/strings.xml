@@ -33,7 +33,6 @@
     <string name="read_location">Llegir el lloc</string>
     <string name="read_description">Llegir la descripció</string>
     <string name="test_calendar">Prova el calendari</string>
-    <string name="check_alarm_volume">Volum d\'alarma prou alt (la veu no pot sonar més fort que l\'alarma)</string>
     <string name="check_calendar">Permís per llegir el calendari</string>
     <string-array name="reminder_options">
         <item>Cap recordatori</item>

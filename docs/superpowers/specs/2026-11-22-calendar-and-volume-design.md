@@ -99,6 +99,12 @@ It uses the same guards as today: master switch on, not ringing, not in a call.
 At the morning time: "Bon dia. Avui: <title>[, …]." It's scheduled the same way as reminders.
 
 ### 5.6 Volume
+
+> **v0.3.2 change:** the slider now sets the phone's **alarm volume** itself (the stream the voice
+> plays on), re-applied before every utterance, so 100 % is the loudest the phone can go. The TTS
+> volume parameter stays at 1.0. Until the slider is first moved, the app leaves the alarm volume
+> alone. Trade-off: the alarm clock rings at the same level. The "Volum d'alarma baix" check is removed.
+> (The original design below only scaled the voice *within* the alarm volume, so it could never get louder.)
 - **"Volum de la veu"** slider on the setup screen, 10–100 %, default 100 %. It's passed to TTS as
   `Engine.KEY_PARAM_VOLUME`, so it scales the voice within the alarm stream and affects nothing else.
 - **Prova** uses it, so the caregiver hears the result.

@@ -16,7 +16,8 @@ class AndroidTtsEngine(context: Context) : TtsEngine {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(AudioManager::class.java)
     private var tts: TextToSpeech? = null
-    private var volume = 1f
+    /** Slider value 0.1–1.0, or below 0 when the caregiver never set it (leave the phone's volume alone). */
+    private var volume = -1f
 
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -63,7 +64,9 @@ class AndroidTtsEngine(context: Context) : TtsEngine {
         // Focus is refused during a call or while ringing: a second guard against talking over a call.
         if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        // The voice plays on the alarm stream: its loudness is that stream's volume, so set it from the slider.
+        if (volume >= 0f) applyAlarmVolume()
+        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f) }
         t.speak(text, mode, params, UUID.randomUUID().toString())
     }
 
@@ -72,7 +75,14 @@ class AndroidTtsEngine(context: Context) : TtsEngine {
     }
 
     override fun setVolume(volume: Float) {
-        this.volume = volume.coerceIn(0f, 1f)
+        this.volume = if (volume < 0f) -1f else volume.coerceIn(0.1f, 1f)
+    }
+
+    private fun applyAlarmVolume() {
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+        val index = VoiceVolume.indexFor((volume * 100).toInt(), max)
+        // Can be refused (e.g. some Do Not Disturb modes): then the current volume is kept.
+        runCatching { audioManager.setStreamVolume(AudioManager.STREAM_ALARM, index, 0) }
     }
 
     override fun shutdown() {
